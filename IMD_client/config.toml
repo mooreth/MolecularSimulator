@@ -1,13 +1,14 @@
 # Molecular Simulator application settings.
 # File paths are relative to this config.toml file.
+#source ~/environments/molecularsimulator/bin/activate
 
 [files]
-data_file = "../gripper_block_pickup.data"
+data_file = "../c60_240_collide.data"
 group_file = "../samson_groups.in"
 simulation_file = "../simulation.in"
 
 [network]
-samson_host = "0.0.0.0"
+samson_host = "127.0.0.1"
 imd_host = "127.0.0.1"
 imd_port = 5678
 samson_port = 5679
@@ -28,27 +29,27 @@ transfer_rate = 10
 [controls]
 quit_key = "q"
 
-# Each motor needs its own SAMSON structural group and LAMMPS group.
+# Each motor needs a configured SAMSON/LAMMPS group. Force motors may share a group.
 # Motor 1: J = +axis, K = stop, L = -axis. Example axis is +X.
-[motors.motor1]
-group = "motor1"
-fix_id = "motor1_move"
-velocity = 10.0
-axis = [1.0, 0.0, 0.0]
-forward_key = "j"
-stop_key = "k"
-reverse_key = "l"
+#[motors.motor1]
+#group = "motor1"
+#fix_id = "motor1_move"
+#velocity = 10.0
+#axis = [1.0, 0.0, 0.0]
+#forward_key = "j"
+#stop_key = "k"
+#reverse_key = "l"
 
 # Motor 2: F = +axis, G = stop, H = -axis. Example axis is +Y.
 # Create a SAMSON group named motor2 before enabling this entry.
-[motors.motor2]
-group = "motor2"
-fix_id = "motor2_move"
-velocity = 10.0
-axis = [0.0, 1.0, 0.0]
-forward_key = "f"
-stop_key = "g"
-reverse_key = "h"
+#[motors.motor2]
+#group = "motor2"
+#fix_id = "motor2_move"
+#velocity = 10.0
+#axis = [0.0, 1.0, 0.0]
+#forward_key = "f"
+#stop_key = "g"
+#reverse_key = "h"
 
 [samson]
 display_interval_ms = 16
@@ -73,16 +74,38 @@ box_padding = 10.0
 # Force is the TOTAL force applied to the entire group, in nanonewtons (nN).
 # The controller distributes this force evenly across the group's atoms.
 # Do not enter a per-atom force.
+# Force motors apply fix addforce. Integrate shared atoms only once in simulation.in.
 #
 # In LAMMPS units metal, 1 nN = 0.6242 eV/Angstrom.
-# [motors.motor3]
-# group = "motor3"
-# fix_id = "motor3_push"
-# motion = "force"
-# force = 0.1
-# force_units = "nN"
-# axis = [0.0, 1.0, 0.0]
-# forward_key = "p"
-# stop_key = "o"
-# reverse_key = "i"
-# 
+[motors.motor1]
+ group = "motor1"
+ fix_id = "push_x"
+ motion = "force"
+ force = 60.0
+ force_units = "nN"
+ axis = [1.0, 0.0, 0.0]
+ forward_key = "w"
+ stop_key = "e"
+ reverse_key = "r"
+
+[motors.motor2]
+ group = "motor2"
+ fix_id = "push_y"
+ motion = "force"
+ force = 60.0
+ force_units = "nN"
+ axis = [0.0, 1.0, 0.0]
+ forward_key = "t"
+ stop_key = "y"
+ reverse_key = "u"
+
+[motors.motor3]
+ group = "motor3"
+ fix_id = "push_z"
+ motion = "force"
+ force = 60.0
+ force_units = "nN"
+ axis = [0.0, 0.0, 1.0]
+ forward_key = "p"
+ stop_key = "o"
+ reverse_key = "i"

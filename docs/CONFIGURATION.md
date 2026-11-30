@@ -20,7 +20,7 @@ simulation_file = "../simulation.in"
 ```toml
 [network]
 imd_host = "127.0.0.1"
-samson_host = "192.168.68.63" # Example: Windows workstation LAN address
+samson_host = "127.0.0.1" # Change for a remote SAMSON workstation
 imd_port = 5678
 samson_port = 5679
 ```
@@ -76,12 +76,12 @@ reverse_key = "l"
 
 - `group`: LAMMPS group name created by the SAMSON exporter.
 - `fix_id`: unique LAMMPS fix identifier for this motor.
-- `motion`: `linear` or `rotate`.
+- `motion`: `linear`, `rotate`, or `force`.
 - `velocity`: linear speed magnitude in the active LAMMPS distance/time units.
 - `axis`: global XYZ direction. It is normalized by the configuration loader; reverse motion negates it.
 - `forward_key`, `stop_key`, `reverse_key`: keyboard bindings.
 
-Every configured motor group must exist in the generated group file before `main.py` starts. Do not assign the same atoms to multiple motors that can be commanded independently.
+Every configured motor group must exist in the generated group file before `main.py` starts. Multiple force motors may reference the same LAMMPS group, provided each has a unique `fix_id`. Their forces add together. Do not use multiple `fix move` motors to prescribe independent motion for the same atoms. Any atom acted on by a force motor must be time-integrated exactly once in the LAMMPS input; do not add one NVE fix per alias of a shared group.
 
 ## Rotational motors
 
@@ -99,6 +99,27 @@ reverse_key = "o"
 ```
 
 `period` is one complete revolution in LAMMPS time units. `pivot` is either `group_centroid` or an explicit three-number XYZ position in Å. The centroid is calculated from the initial coordinates and atom IDs in the exported group file. Rotation is prescribed by LAMMPS `fix move rotate`; it is not force- or torque-driven.
+
+## Force-driven motors
+
+```toml
+[motors.motor1]
+group = "motor1"
+fix_id = "push_x"
+motion = "force"
+force = 60.0
+force_units = "nN"
+axis = [1.0, 0.0, 0.0]
+forward_key = "w"
+stop_key = "e"
+reverse_key = "r"
+```
+
+`force` is the **total force applied to the entire group**, in nanonewtons. The controller converts it to LAMMPS `units metal` force units (eV/Å) and distributes it evenly across the atoms in the group. It is not a per-atom force. The configured axis is normalized; reverse applies the negative direction and stop removes the active force fix.
+
+Multiple force motors may use the same group to apply forces along different axes. Give every motor a distinct `fix_id`; LAMMPS sums the forces from multiple `fix addforce` fixes acting on the same atoms. The atoms must still be integrated only once. For example, if `motor1`, `motor2`, and `motor3` are aliases for the same C60 molecule, use one integration command such as `fix integrate_C60 motor1 nve`, not three NVE fixes. Do not combine prescribed `fix move` motion with NVE integration for the same atoms.
+
+See [FORCE_MOTORS.md](FORCE_MOTORS.md) for the tested three-axis example and details.
 
 ## SAMSON display
 

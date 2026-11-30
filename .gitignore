@@ -22,3 +22,7 @@ Thumbs.db
 # Local machine configuration / backups
 config.local.toml
 *.bak
+
+# Local snapshots of configuration
+config_backup.toml
+*_backup.toml

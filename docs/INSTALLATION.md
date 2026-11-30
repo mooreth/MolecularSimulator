@@ -49,13 +49,13 @@ Open `IMD_client/config.toml` and check:
 
 The network settings are machine-specific. For a single-machine setup, use loopback addresses. For remote compute, follow section 8 below: the Windows receiver binds to `0.0.0.0:5679`, while the Linux controller connects to the Windows workstation's LAN IP on port 5679 and connects to its local LAMMPS IMD listener on `127.0.0.1:5678`.
 
-The default configuration has `motor1` and `motor2` enabled. You must create both groups in SAMSON before launching `main.py`. The optional `motor3` rotational example is commented out.
+The supplied configuration enables three force motors (`motor1`, `motor2`, and `motor3`). In the current C60 test, all three SAMSON groups contain the same 60 atoms. Create all three groups before launching `main.py`, or edit the configuration to match the groups you intend to use. See [FORCE_MOTORS.md](FORCE_MOTORS.md) for the shared-group integration rule.
 
 ## 5. Start the SAMSON visualization endpoint
 
 1. Launch SAMSON and open its Python console.
 2. Execute `IMD_client/SAMSON_run.py` from the repository. This imports the configured LAMMPS data file into a SAMSON structural model and starts the TCP receiver.
-3. Create the structural groups on this newly imported model. For the default setup, create groups named `motor1` and `motor2`. You may also create static groups such as `anchor1`.
+3. Create the structural groups on this newly imported model. For the supplied three-axis force-motor setup, create groups named `motor1`, `motor2`, and `motor3`. These may intentionally contain the same atoms for this test. You may also create static groups such as `anchor1`.
 4. Without restarting SAMSON, execute `SAMSON_groups_setup.py` from the repository root in the **same SAMSON Python session**.
 
 The exporter reuses the atom objects registered by `SAMSON_run.py`; it does not import a second model.
@@ -166,11 +166,11 @@ Default controls:
 
 | Motor | Forward | Stop | Reverse |
 |---|---|---|---|
-| `motor1` | J | K | L |
-| `motor2` | F | G | H |
-| Optional `motor3` rotation | U | I | O |
+| `motor1` | W | E | R |
+| `motor2` | T | Y | U |
+| `motor3` | P | O | I |
 
-Press `Q` to quit. Keys are configurable in `config.toml`.
+The supplied three motors are force-driven along +X, +Y, and +Z respectively. Press `Q` to quit. Keys are configurable in `config.toml`.
 
 ## Troubleshooting checklist
 

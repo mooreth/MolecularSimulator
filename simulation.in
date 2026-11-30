@@ -26,9 +26,20 @@ pair_coeff * * CH.airebo C C
 # Keep the physical MD timestep here, in the LAMMPS input file.
 timestep 0.00025
 
-# Integrate free atoms only. Motor and anchor jig atoms are excluded.
+# Integrate free atoms and the C60 motor assembly.
+# motor1, motor2, and motor3 are aliases for the same 60 atoms in this test.
+# The force motors use fix addforce; integrate their shared atoms exactly once.
 fix integrate_free free nve
+fix integrate_C60 motor1 nve
+
+
+# Integrate all atoms
+#fix integrate_all all nve
+
 fix free_thermostat free temp/berendsen 300.0 300.0 0.25
+
+
+
 
 # ------------------------------------------------------------
 # Diagnostics

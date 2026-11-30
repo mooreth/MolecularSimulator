@@ -1,3 +1,10 @@
+## Unreleased
+
+- Added force-driven motors using LAMMPS `fix addforce`, including total-group force configuration in nN.
+- Allowed multiple force motors to share a LAMMPS atom group while requiring unique fix IDs.
+- Documented the one-integrator-per-atom rule and the tested three-axis C60 configuration.
+- Documented the Linux remote-compute controller / Windows SAMSON workflow.
+
 # Changelog
 
 ## Pass 2.4 — Public alpha preparation

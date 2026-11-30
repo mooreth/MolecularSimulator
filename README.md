@@ -5,7 +5,7 @@
 > **Release status: Public alpha — Pass 2.4**  
 > This is an experimental research prototype. It has a working carbon-molecule demonstration and tested multi-motor controls, but it is not yet a general-purpose molecular simulation front end.
 
-MolecularSimulator connects a running LAMMPS simulation to a live molecular structure in SAMSON. Python coordinates the simulation, receives Interactive Molecular Dynamics (IMD) frames, forwards atomic coordinates to SAMSON, and translates keyboard input into prescribed motion of selected atom groups.
+MolecularSimulator connects a running LAMMPS simulation to a live molecular structure in SAMSON. Python coordinates the simulation, receives Interactive Molecular Dynamics (IMD) frames, forwards atomic coordinates to SAMSON, and translates keyboard input into either prescribed motion or applied forces on selected atom groups.
 
 The initial development focus is **carbon-based molecular systems**, including diamond mechanosynthesis and atomically precise machines. The current example uses two C60 fullerenes and the AIREBO potential.
 
@@ -21,20 +21,21 @@ This acknowledgement records the actual development process; it does not designa
 - Control multiple independently configured molecular groups.
 - Prescribe linear translation along configurable global XYZ axes.
 - Prescribe rotation around a configurable axis and pivot.
+- Apply configurable force-driven actuation along arbitrary axes, including multiple force motors acting on the same atom group.
 - Configure network ports, file paths, keyboard bindings, motor speeds, and simulation update cadence in one TOML file.
 - Discover SAMSON structural groups and export their atom memberships as LAMMPS groups.
 
 ## Demonstration system
 
-The repository includes `c60_240_collide.data`, a 300-atom, two-fullerene carbon system. The supplied `simulation.in` uses AIREBO and integrates the generated `free` group. The default configuration defines two motors:
+The repository includes `c60_240_collide.data`, a 300-atom, two-fullerene carbon system. The supplied `simulation.in` uses AIREBO and integrates both the generated `free` group and the C60 motor assembly. The current test configuration defines three force motors acting on the same 60-atom C60 group, along the X, Y, and Z axes. The corresponding SAMSON groups are aliases for the same atoms; the C60 molecule is integrated once in `simulation.in`.
 
 | Group | Forward | Stop | Reverse | Example axis |
 |---|---|---|---|---|
-| `motor1` | J | K | L | +X |
-| `motor2` | F | G | H | +Y |
-| `motor3` (optional rotation example) | U | I | O | +Z |
+| `motor1` | W | E | R | +X |
+| `motor2` | T | Y | U | +Y |
+| `motor3` | P | O | I | +Z |
 
-`motor3` is commented out in `IMD_client/config.toml`; enable it only after creating and exporting a SAMSON group with that name.
+All three are force-driven and configured for 60 nN total group force. Press the stop key to remove that motor's applied force. See [docs/FORCE_MOTORS.md](docs/FORCE_MOTORS.md).
 
 ## Architecture
 
@@ -118,7 +119,7 @@ Quick outline:
 2. Install the Python dependencies for the controller (`python -m pip install -r requirements.txt`) into the Python environment that can import the LAMMPS Python module.
 3. Open `IMD_client/config.toml` and verify the data, group, and simulation file paths and network ports.
 4. In the SAMSON Python console, execute `IMD_client/SAMSON_run.py`.
-5. Create the required SAMSON structural groups on the newly imported model (at least `motor1` and `motor2` with the default configuration).
+5. Create the required SAMSON structural groups on the newly imported model (`motor1`, `motor2`, and `motor3` for the supplied three-axis force-motor configuration).
 6. In the **same SAMSON Python session**, execute `SAMSON_groups_setup.py` from the repository root.
 7. Start `main.py` on the machine running LAMMPS (Windows for a local setup, or Linux for remote compute).
 8. Focus that controller terminal and use the configured keyboard controls.
@@ -187,8 +188,8 @@ Please read these before trying a system other than the supplied carbon example.
 - **Carbon/AIREBO demonstration:** The included `simulation.in` maps two atom types to carbon with `CH.airebo`. It is not a universal force-field setup.
 - **No topology preservation in the SAMSON exporter:** `SAMSON_groups_setup.py` currently rebuilds the configured LAMMPS data file with `Masses` and `Atoms` sections. It does not preserve Bonds, Angles, Dihedrals, Impropers, their coefficient sections, or velocities. Do not use this exporter for a bonded force field that requires those sections.
 - **No protein/AMBER workflow:** Protein preparation, general force-field parameterization, and bonded topology support are not implemented in this release.
-- **Prescribed motion:** Motors use LAMMPS `fix move`; their motion is imposed rather than calculated from applied torque or forces.
-- **Group discipline matters:** Motor and anchor groups are excluded from `free` and therefore from the supplied integration/thermostat fixes. Do not assign the same atoms to multiple independently moving motors. Keep groups consistent with the physical mechanism being modeled.
+- **Prescribed versus force-driven actuation:** Linear and rotational motors use LAMMPS `fix move` and impose kinematic motion. Force motors use `fix addforce`; they apply forces while the atoms respond dynamically under the selected force field.
+- **Group discipline matters:** Motor and anchor groups are excluded from `free` and therefore from the supplied integration/thermostat fixes. Multiple force motors may share an atom group, but each needs a unique fix ID and the shared atoms must be integrated exactly once. Avoid overlapping groups for independently prescribed `fix move` motors.
 - **Example force field:** Users are responsible for selecting a physically appropriate force field, atom types, coefficients, units, and boundary conditions for any system they substitute.
 - **Platform scope:** The local workflow was developed on Windows. The remote-compute workflow has also been exercised with Ubuntu 22.04 on Node3 running LAMMPS and the controller, and Windows running SAMSON. Other operating systems and deployment combinations have not been validated.
 
@@ -198,6 +199,7 @@ Pass 2.4 includes recorded automated checks for Python syntax, configuration par
 
 - `AXIS_TEST_RESULTS.txt`
 - `ROTATION_TEST_RESULTS.txt`
+- `FORCE_MOTORS.md` documents the manually tested shared-group, three-axis force-motor setup.
 - `PASS_2_4_NOTES.md`
 
 The project was exercised in a Windows/SAMSON/LAMMPS environment and in a split-machine deployment: Ubuntu 22.04 Node3 ran LAMMPS 30 Sep 2026 Update 1 and the Python controller, while a Windows workstation ran SAMSON 2026 R1. The remote test loaded a 7,242-atom molecular system, established the local LAMMPS IMD connection and remote SAMSON TCP connection, and demonstrated live response to keyboard commands for three motor groups. This verifies basic remote operation; responsiveness and scaling still need performance characterization. The repository does not yet include a comprehensive automated regression-test suite, so contributors should treat the recorded checks as a starting point rather than a guarantee for every installation.

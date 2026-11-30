@@ -9,8 +9,8 @@ Use this checklist when creating the public GitHub repository and tagging the fi
 - [ ] Confirm the default C60 data file, AIREBO potential availability, and LAMMPS build requirements.
 - [ ] Back up the working Pass 2.4 project before making repository changes.
 - [ ] Run Python syntax compilation and the documented configuration/data-file smoke checks.
-- [ ] Run a live SAMSON/LAMMPS test with the default two motors.
-- [ ] If possible, run a live rotational-motor test using an exported `motor3` group.
+- [x] Run a live SAMSON/LAMMPS test with three force motors sharing the same 60-atom C60 group; verify each has a unique fix ID and the molecule is integrated once.
+- [ ] Run a live rotational-motor test using a separate exported group (rotational mode is distinct from the current force-motor example).
 - [ ] Check that no local paths, credentials, private data, or generated simulation output are committed.
 
 ## Suggested GitHub setup
